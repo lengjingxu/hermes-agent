@@ -67,6 +67,7 @@ class Platform(Enum):
     WEIXIN = "weixin"
     BLUEBUBBLES = "bluebubbles"
     QQBOT = "qqbot"
+    ROKID = "rokid"
 
 
 @dataclass
@@ -313,6 +314,8 @@ class GatewayConfig:
                 connected.append(platform)
             # QQBot uses extra dict for app credentials
             elif platform == Platform.QQBOT and config.extra.get("app_id") and config.extra.get("client_secret"):
+                connected.append(platform)
+            elif platform == Platform.ROKID and (config.extra.get("linkCode") or config.extra.get("link_code") or os.getenv("ROKID_LINK_CODE")) and (config.extra.get("linkSecret") or config.extra.get("link_secret") or os.getenv("ROKID_LINK_SECRET")):
                 connected.append(platform)
             # DingTalk uses client_id/client_secret from config.extra or env vars
             elif platform == Platform.DINGTALK and (
@@ -1270,6 +1273,20 @@ def _apply_env_overrides(config: GatewayConfig) -> None:
                 chat_id=qq_home,
                 name=os.getenv("QQBOT_HOME_CHANNEL_NAME") or os.getenv(qq_home_name_env, "Home"),
             )
+
+    # Rokid RCS / OpenClaw Gateway-compatible bridge
+    rokid_link_code = os.getenv("ROKID_LINK_CODE")
+    rokid_link_secret = os.getenv("ROKID_LINK_SECRET")
+    if rokid_link_code or rokid_link_secret:
+        if Platform.ROKID not in config.platforms:
+            config.platforms[Platform.ROKID] = PlatformConfig()
+        config.platforms[Platform.ROKID].enabled = True
+        extra = config.platforms[Platform.ROKID].extra
+        if rokid_link_code:
+            extra["linkCode"] = rokid_link_code
+        if rokid_link_secret:
+            extra["linkSecret"] = rokid_link_secret
+        extra.setdefault("wsUrl", os.getenv("ROKID_WS_URL", "wss://rcs.rokid.com/claw/ws/link"))
 
     # Session settings
     idle_minutes = os.getenv("SESSION_IDLE_MINUTES")
