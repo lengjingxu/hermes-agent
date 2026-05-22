@@ -396,6 +396,13 @@ PLATFORM_HINTS = {
         "your response. Images are sent as native photos, and other files arrive as downloadable "
         "documents."
     ),
+    "rokid": (
+        "You are chatting through Rokid smart glasses via the Rokid RCS bridge. "
+        "Keep replies concise, spoken-friendly, and plain-text first because display "
+        "space and markdown support may be limited. Images from the device can arrive "
+        "as image URLs. Device commands are only available when the Rokid bridge tools "
+        "are explicitly configured."
+    ),
 }
 
 # ---------------------------------------------------------------------------
